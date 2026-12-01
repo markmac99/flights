@@ -4,11 +4,12 @@
 
 import configparser
 import os
-import json
+import sys
 from getFlightData import readAircraftTypeFile, getFlightData
 import tkinter as tk
 import datetime
 import time
+#import pyglet
 
 
 cfg = configparser.ConfigParser()
@@ -18,9 +19,20 @@ acmaps = readAircraftTypeFile()
 apiKey = cfg['flightaware']['apikey']
 
 root = tk.Tk()
-labl = tk.Text(root, background='black')
+root.configure(background='black')
+root.title('Local Flight Information')
+
+screen_dims = cfg['hardware']['windowsize']
+print(f'screen dimensions {screen_dims}')
+root.geometry(f'{screen_dims}')
+
+labl = tk.Text(root, background='black', font=('Doto', 24))
 labl.pack(fill=tk.BOTH, expand=1)
-labl.configure(font = ("Doto", 24, "bold"))
+#if sys.platform == 'win32':
+#    labl.configure(font = ("Doto", 24, "bold"))
+#else:
+#    pyglet.font.add_file('/home/radio/.fonts/Doto-Regular.ttf')
+#    labl.configure(font = ("Doto Regular", 24, "bold"))
 labl.tag_configure("up", foreground="green")
 labl.tag_configure("down", foreground="red")
 labl.tag_configure("norm", foreground="white")
@@ -29,8 +41,7 @@ delay = int(cfg['flightaware']['delay']) * 1000
 
 def shif():
     acmaps = readAircraftTypeFile()
-    data, reload = getFlightData(apiKey,acmaps, cfg)
-        
+    data = getFlightData(apiKey,acmaps, cfg)
 
     labl.delete('1.0', tk.END)
     now = datetime.datetime.now(tz=datetime.timezone.utc)
@@ -43,16 +54,12 @@ def shif():
         labl.insert('end',thisplane, tag)
         if flt['id'] == flt['type']:
             print('unknown type:', flt)
+    if len(data) == 0:
+        labl.insert('end','No aircraft currently in search zone\n', 'up')
     root.after(delay, shif)
 
 labl.insert('end','Fetching data from FlightAware....\n')
 time.sleep(2)
 shif()
 labl.pack()
-root.configure(background='black')
-root.title('Local Flight Information')
-screen_width = root.winfo_screenwidth()
-screen_height = root.winfo_screenheight()
-#root.geometry('1280x720')
-root.geometry(f'{screen_width}x{screen_height}')
 root.mainloop()

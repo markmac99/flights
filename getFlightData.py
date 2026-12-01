@@ -99,7 +99,7 @@ def getFlightData(apiKey, acmaps, cfg):
                 reqdata.append(fl)
     else:
         print(f'Unable to get data - code {res.status_code}')
-    return reqdata, reload
+    return reqdata
 
 
 if __name__ == '__main__':
@@ -110,7 +110,7 @@ if __name__ == '__main__':
     acmaps = readAircraftTypeFile()
     apiKey = cfg['flightaware']['apikey']
 
-    data, reload = getFlightData(apiKey,acmaps, cfg)
+    data = getFlightData(apiKey,acmaps, cfg)
     for flt in data:
         print(f"{flt['id']:10s}: {flt['type'][:17]:17s} From: {flt['from']:40s} to {flt['to']:40s} " \
               f"Spd/Dir/Alt: {flt['spd']:6d} / {flt['heading']:4d} / {flt['alti']:6d}")
