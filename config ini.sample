@@ -1,0 +1,13 @@
+# config file for flights
+
+[flightaware]
+apikey = 
+delay = 15
+
+[observer]
+# observer location, degrees, North positive, West negative
+obs_lat = 
+obs_lon = 
+# Range to search N/S, E/W of observer
+lat_range = 0.5
+lon_range = 0.5
