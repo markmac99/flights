@@ -1,0 +1,5 @@
+# copyright Mark McIntyre, 2026
+
+# requirements file for getFlightData
+
+requests

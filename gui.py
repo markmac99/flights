@@ -9,7 +9,6 @@ from getFlightData import readAircraftTypeFile, getFlightData
 import tkinter as tk
 import datetime
 import time
-#import pyglet
 
 
 cfg = configparser.ConfigParser()
@@ -28,11 +27,6 @@ root.geometry(f'{screen_dims}')
 
 labl = tk.Text(root, background='black', font=('Doto', 24))
 labl.pack(fill=tk.BOTH, expand=1)
-#if sys.platform == 'win32':
-#    labl.configure(font = ("Doto", 24, "bold"))
-#else:
-#    pyglet.font.add_file('/home/radio/.fonts/Doto-Regular.ttf')
-#    labl.configure(font = ("Doto Regular", 24, "bold"))
 labl.tag_configure("up", foreground="green")
 labl.tag_configure("down", foreground="red")
 labl.tag_configure("norm", foreground="white")
