@@ -3,7 +3,7 @@
 here="$( cd "$(dirname "$0")" >/dev/null 2>&1 ; pwd -P )"
 cd $here
 if [ ! -f ~/vFlight/bin/activate ] ; then
-    pip -m venv ~/vFlight
+    python -m venv ~/vFlight
     source ~/vFlight/bin/activate
     pip install -r $here/requirements.txt
 else
