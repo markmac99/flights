@@ -4,6 +4,9 @@
 apikey = 
 delay = 15
 
+[hardware]
+windowsize = 1280x720
+
 [observer]
 # observer location, degrees, North positive, West negative
 obs_lat = 
