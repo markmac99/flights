@@ -11,6 +11,9 @@ import datetime
 import time
 
 
+if 'DISPLAY' not in os.environ:
+    print('application GUI must be run in a Terminal window')
+    exit(0)
 cfg = configparser.ConfigParser()
 here = os.path.split(__file__)[0]
 cfg.read(os.path.join(here, './config.ini'))
