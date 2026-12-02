@@ -76,6 +76,8 @@ def getAircraftTypeName(actypecode, ident, acmaps, apiKey):
             else:
                 actypename = ident
         acmaps['mappings'][actypecode] = actypename
+        if actypename == 'Unknown':
+            print('unknown', actypecode, actypename, ident)
     return actypename, acmaps
 
 
@@ -93,6 +95,7 @@ def getAircraftTypeCode(actype, ident, fa_flight_id, apiKey):
                 typecode = jsd['flights'][0]['registration']
         else:
             typecode = ident
+            print('unknown type', actype, ident, fa_flight_id)
     return typecode
 
 
