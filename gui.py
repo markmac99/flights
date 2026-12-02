@@ -25,7 +25,7 @@ screen_dims = cfg['hardware']['windowsize']
 print(f'screen dimensions {screen_dims}')
 root.geometry(f'{screen_dims}')
 
-if sys.platform() == 'win32':
+if sys.platform == 'win32':
     labl = tk.Text(root, background='black', font=('Doto',16))
 else:
     labl = tk.Text(root, background='black', font=('Courier',16))
