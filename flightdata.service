@@ -1,0 +1,14 @@
+[Unit]
+Description=Flight Listings
+After=graphical.target
+Wants=graphical.target
+
+[Service]
+Type=simple
+Environment=DISPLAY=:0
+ExecStart=%h/source/flights/flightData.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=graphical.target
