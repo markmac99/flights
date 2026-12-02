@@ -41,23 +41,26 @@ labl.tag_configure("norm", foreground="white")
 delay = int(cfg['flightaware']['delay']) * 1000
 
 def shif():
-    data = getFlightData(apiKey,cfg)
+    try:
+        data = getFlightData(apiKey,cfg)
 
-    labl.delete('1.0', tk.END)
-    now = datetime.datetime.now(tz=datetime.timezone.utc)
-    nowstr = now.strftime('%Y-%m-%d %H:%M:%S UTC')
-    labl.insert('end', f'Updated at: {nowstr}\n', 'norm')
-    if len(data) > 0:
-        if 'No aircraft' in data[0]['id']:
-            labl.insert('end','No aircraft currently in search zone\n', 'up')
-        else:
-            for i, flt in enumerate(data):
-                thisplane = f"{flt['id']:7s} From {flt['from'][:15].strip():15s} to {flt['to'][:15].strip():15s} " \
-                    f"{flt['type'][:17]:17s} Spd/Dir/Alt: {flt['spd']:3d} / {flt['heading']:3d} / {flt['alti']:5d}\n"
-                tag='up' if i%2 else 'down'
-                labl.insert('end',thisplane, tag)
-                if flt['id'] == flt['type']:
-                    print('unknown type:', flt)
+        labl.delete('1.0', tk.END)
+        now = datetime.datetime.now(tz=datetime.timezone.utc)
+        nowstr = now.strftime('%Y-%m-%d %H:%M:%S UTC')
+        labl.insert('end', f'Updated at: {nowstr}\n', 'norm')
+        if len(data) > 0:
+            if 'No aircraft' in data[0]['id']:
+                labl.insert('end','No aircraft currently in search zone\n', 'up')
+            else:
+                for i, flt in enumerate(data):
+                    thisplane = f"{flt['id']:7s} From {flt['from'][:15].strip():15s} to {flt['to'][:15].strip():15s} " \
+                        f"{flt['type'][:17]:17s} Spd/Dir/Alt: {flt['spd']:3d} / {flt['heading']:3d} / {flt['alti']:5d}\n"
+                    tag='up' if i%2 else 'down'
+                    labl.insert('end',thisplane, tag)
+                    if flt['id'] == flt['type']:
+                        print('unknown type:', flt)
+    except Exception as e:
+        print(e)
     root.after(delay, shif)
 
 labl.insert('end','Fetching data from FlightAware....\n')
