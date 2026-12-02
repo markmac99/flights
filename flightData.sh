@@ -7,9 +7,8 @@ if [ ! -f ~/vFlight/bin/activate ] ; then
     python -m venv ~/vFlight
     source ~/vFlight/bin/activate
     pip install -r $here/requirements.txt
-else
-    source ~/vFlight/bin/activate
 fi
+source ~/vFlight/bin/activate
 mkdir -p ~/.fonts
 if [ ! -f ~/.fonts/Doto-VariableFont_ROND,wght.ttf ] ; then 
     cp $here/fonts/Doto* ~/.fonts
