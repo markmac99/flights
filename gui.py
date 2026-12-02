@@ -12,7 +12,8 @@ import time
 
 
 if 'DISPLAY' not in os.environ and sys.platform != 'win32':
-    print('application GUI must be run in a Terminal window')
+    print('application GUI must be run in a Terminal window\n')
+    print('Try running \"python ./getFlightData.py\" to get a terminal version\n')
     exit(0)
 cfg = configparser.ConfigParser()
 here = os.path.split(__file__)[0]

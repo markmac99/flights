@@ -1,14 +1,18 @@
 # README for flights
 
-This application retrieves flight data within a specified box and prints a list of aircraft
-details in a Tkinter window, refreshing every 15 seconds.
+This application retrieves flight data from FlightAware, within a specified box and prints a list of aircraft
+details onscreen refreshing every 15 seconds.
 
-## Setup
+## Installation
 
-Extract all files from the repo.
+Firstly, you will need AeroAPI key from FlightAware. You can get this from [their website](https://www.flightaware.com/commercial/aeroapi/#pricing-cards). The personal tier is free.
+
+Next extract all files from the repo.
 Copy `config.ini.sample` to `config.ini`.
-Edit the config file add your FlightAware API key, and set your latitude and longitude.
-The search range can be left as-is.
+Edit the config file, add your FlightAware API key, and set your latitude and longitude.
+The search range and refresh period can be left as-is.
+
+If you refresh more often than every thirty seconds, its likely you'll exceed the API quota for a free account.
 
 ## Font Installation
 
