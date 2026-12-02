@@ -9,7 +9,7 @@ import os
 import requests
 
 baseurl = 'https://aeroapi.flightaware.com/aeroapi'
-acnamefile = './acnames.txt'
+acnamefile = 'acnames.ini'
 
 def getRawData(query, apiKey):
     urlstr = f'{baseurl}/{query}'
@@ -19,26 +19,36 @@ def getRawData(query, apiKey):
 
 
 def readAircraftTypeFile():
-    actypes = []
-    acnames = []
-    lis = open(acnamefile, 'r').readlines()
-    for li in lis:
-        if '=' in li:
-            actype, acname = li.split('=')
-            actypes.append(actype.strip())
-            acnames.append(acname.strip())
-    return [actypes, acnames]
+    """
+    Read the aircraft name mapping file, creating it if necessary 
+
+    returns: [configparser object] 
+    """
+
+    acmaps = configparser.ConfigParser()
+    here = os.path.split(__file__)[0]
+    if os.path.isfile(os.path.join(here, acnamefile)):
+        acmaps.read(os.path.join(here, acnamefile))
+    if 'mappings' not in acmaps.sections():
+        acmaps['mappings'] = {}
+    return acmaps
 
 
 def saveAircraftTypeFile(acmaps):
-    if not acmaps or not acmaps[0]:
-        return 0
-    with open(acnamefile,'w') as outf:
-        for typ,nam in zip(acmaps[0], acmaps[1]):
-            outf.write(f'{typ} = {nam}\n')
-    return len(acmaps[0])
+    """
+    Save the aircraft mappings file if theres any data to save
 
-def getAircraftTypeName(actype, acmaps, apiKey):
+    returns: [int] the number of entries written
+    """
+
+    if acmaps is None or 'mappings' not in acmaps.sections():
+        return 0
+    here = os.path.split(__file__)[0]
+    acmaps.write(open(os.path.join(here, acnamefile),'w'))
+    return len(acmaps['mappings'].keys())
+
+
+def getAircraftTypeName(actypecode, ident, acmaps, apiKey):
     """
     Get the aircraft type from the file, if present.
     If not, try to look it up in the FlightAware API
@@ -53,24 +63,23 @@ def getAircraftTypeName(actype, acmaps, apiKey):
 
     # if we don't have a type we can't look it up
     actypename = 'Unknown'
-    if actype:
-        # check the existing types file
-        for typ in acmaps[0]:
-            if typ in actype:
-                actypename = acmaps[1][acmaps[0].index(typ)]
-                break
+    if actypecode:
+        # check if the key is already in the file
+        if actypecode in acmaps['mappings'].keys():
+            actypename = acmaps['mappings'][actypecode]
         if actypename == 'Unknown':
             # if the type was not in the file, make an API call to get it
-            res = getRawData(f'/aircraft/types/{actype}', apiKey)
+            res = getRawData(f'/aircraft/types/{actypecode}', apiKey)
             if res.status_code == 200:
                 jsd = res.json()
                 actypename = f"{jsd['manufacturer']} {jsd['type']}"
-        acmaps[0].append(actype)
-        acmaps[1].append(actypename)
+            else:
+                actypename = ident
+        acmaps['mappings'][actypecode] = actypename
     return actypename, acmaps
 
 
-def getAircraftTypeCode(actype, fa_flight_id, apiKey):
+def getAircraftTypeCode(actype, ident, fa_flight_id, apiKey):
     typecode = actype
     if not typecode:
         res = getRawData(f'flights/{fa_flight_id}', apiKey)
@@ -83,14 +92,14 @@ def getAircraftTypeCode(actype, fa_flight_id, apiKey):
             if not typecode:
                 typecode = jsd['flights'][0]['registration']
         else:
-            typecode = 'Unknown'
+            typecode = ident
     return typecode
 
 
 def getFlightData(apiKey, cfg):
 
     acmaps = readAircraftTypeFile()
-    orig_len = len(acmaps[0])
+    orig_len = len(acmaps['mappings'].keys())
     obs_lat = float(cfg['observer']['obs_lat'])
     obs_lon = float(cfg['observer']['obs_lon'])
     lat_range = float(cfg['observer']['lat_range'])
@@ -114,12 +123,16 @@ def getFlightData(apiKey, cfg):
                 fl['spd'] = 0 if not lp else lp['groundspeed']
                 fl['heading'] = 0 if not lp else lp['heading']
                 fl['alti'] = 0 if not lp else int(lp['altitude'])*100
-                actype = getAircraftTypeCode(flight['aircraft_type'], flight['fa_flight_id'], apiKey)
-                fl['type'], acmaps = getAircraftTypeName(actype, acmaps, apiKey)
+                actype = getAircraftTypeCode(flight['aircraft_type'], flight['ident'], flight['fa_flight_id'], apiKey)
+                fl['type'], acmaps = getAircraftTypeName(actype, flight['ident'], acmaps, apiKey)
                 fl['typeid'] = flight['aircraft_type']
                 reqdata.append(fl)
-            if len(acmaps[0]) > orig_len:
+            if len(acmaps['mappings'].keys()) > orig_len:
                 saveAircraftTypeFile(acmaps)
+        else:
+            fl={}
+            fl['id'] = 'No aircraft currently in search zone'
+            reqdata.append(fl)
     else:
         print(f'Unable to get data - code {res.status_code}')
     return reqdata

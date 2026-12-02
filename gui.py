@@ -11,7 +11,7 @@ import datetime
 import time
 
 
-if 'DISPLAY' not in os.environ:
+if 'DISPLAY' not in os.environ and sys.platform != 'win32':
     print('application GUI must be run in a Terminal window')
     exit(0)
 cfg = configparser.ConfigParser()
@@ -46,15 +46,17 @@ def shif():
     now = datetime.datetime.now(tz=datetime.timezone.utc)
     nowstr = now.strftime('%Y-%m-%d %H:%M:%S UTC')
     labl.insert('end', f'Updated at: {nowstr}\n', 'norm')
-    for i, flt in enumerate(data):
-        thisplane = f"{flt['id']:7s} From {flt['from'][:15].strip():15s} to {flt['to'][:15].strip():15s} " \
-              f"{flt['type'][:17]:17s} Spd/Dir/Alt: {flt['spd']:3d} / {flt['heading']:3d} / {flt['alti']:5d}\n"
-        tag='up' if i%2 else 'down'
-        labl.insert('end',thisplane, tag)
-        if flt['id'] == flt['type']:
-            print('unknown type:', flt)
-    if len(data) == 0:
-        labl.insert('end','No aircraft currently in search zone\n', 'up')
+    if len(data) > 0:
+        if 'No aircraft' in data[0]['id']:
+            labl.insert('end','No aircraft currently in search zone\n', 'up')
+        else:
+            for i, flt in enumerate(data):
+                thisplane = f"{flt['id']:7s} From {flt['from'][:15].strip():15s} to {flt['to'][:15].strip():15s} " \
+                    f"{flt['type'][:17]:17s} Spd/Dir/Alt: {flt['spd']:3d} / {flt['heading']:3d} / {flt['alti']:5d}\n"
+                tag='up' if i%2 else 'down'
+                labl.insert('end',thisplane, tag)
+                if flt['id'] == flt['type']:
+                    print('unknown type:', flt)
     root.after(delay, shif)
 
 labl.insert('end','Fetching data from FlightAware....\n')
