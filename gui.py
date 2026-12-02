@@ -40,8 +40,7 @@ labl.tag_configure("norm", foreground="white")
 delay = int(cfg['flightaware']['delay']) * 1000
 
 def shif():
-    acmaps = readAircraftTypeFile()
-    data = getFlightData(apiKey,acmaps, cfg)
+    data = getFlightData(apiKey,cfg)
 
     labl.delete('1.0', tk.END)
     now = datetime.datetime.now(tz=datetime.timezone.utc)
