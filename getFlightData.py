@@ -8,10 +8,12 @@ import configparser
 import os
 import requests
 import datetime
-
+import urllib3
 
 def getRawData(query, apiKey):
     baseurl = 'https://metsatpi:8081/values'
+    # silence insecure warnings
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
     headers = {'Accept': 'application/json; charset=UTF-8', 'x-api-key': apiKey}
     res = requests.get(baseurl, headers=headers, verify=False)
     return res
@@ -24,7 +26,7 @@ def getFlightData(apiKey, cfg):
     dist = float(cfg['observer']['dist'])
 
     maxrows = int(cfg['source']['maxrows'])
-
+    
     qrystr = f'?lq6={obs_lat}&lon={obs_lon}&dist={dist}&maxrows={maxrows}'
     res = getRawData(qrystr, apiKey=apiKey)
     if res.status_code == 200:

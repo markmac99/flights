@@ -3,7 +3,7 @@
 [source]
 apikey = 
 delay = 30
-maxrows = 24
+maxrows = 25
 
 [hardware]
 windowsize = 1280x720

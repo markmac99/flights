@@ -62,7 +62,7 @@ def shif():
                     f"{flt['dist']:>.1f} {flt['bearing']:>4s} {secsago:>7d}\n"
                 tag='up' if i%2 else 'down'
                 labl.insert('end', thisplane, tag)
-                if i >= maxrows:
+                if i >= (maxrows-1):
                     break
     except Exception as e:
         print(e)
