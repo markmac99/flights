@@ -1,0 +1,2 @@
+destdir: ~/source/flights
+rundir: /home/{{ansible_user}}/source/flights

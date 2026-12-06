@@ -1,18 +1,20 @@
 # README for flights
 
-This application retrieves flight data from FlightAware, within a specified box and prints a list of aircraft
+This application retrieves flight data from my local ADSB receiver within a specified box and prints a list of aircraft
 details onscreen refreshing every 15 seconds.
+
+Note: you cant really use it outside my network as you need access to my ADSB receiver and an API key for my api.
+
+Sorry.
+
+However, i am sure you can figure out from this, and from the associated repo.
 
 ## Installation
 
-Firstly, you will need AeroAPI key from FlightAware. You can get this from [their website](https://www.flightaware.com/commercial/aeroapi/#pricing-cards). The personal tier is free.
-
 Next extract all files from the repo.
 Copy `config.ini.sample` to `config.ini`.
-Edit the config file, add your FlightAware API key, and set your latitude and longitude.
+Edit the config file, add the api key, and set your latitude and longitude.
 The search range and refresh period can be left as-is.
-
-If you refresh more often than every thirty seconds, its likely you'll exceed the API quota for a free account.
 
 ## Font Installation
 
@@ -29,21 +31,4 @@ Open a Terminal window, navigate to ~/source/flights, and type
 
 ``` bash
 ./flightData.sh
-```
-
-## Missing Aircraft Type
-
-Sometimes, a flight will come up with the callsign or ident instead of the aircraft type. This happens because  information is missing in the feed from FlightAware.
-
-Sometimes this will resolve itself automatically, but if all else fails, you can look up the callsign
-on FlightRadar24, then edit the `acnames.ini` and update the mapping file to replace the callsign with the correct name.
-
-``` bash
-RRR2227 = RRR2227
-```
-
-change to
-
-``` bash
-RRR2227 = KC2 Voyager
 ```

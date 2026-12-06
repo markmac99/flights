@@ -6,10 +6,10 @@ Wants=graphical-session.target
 [Service]
 Type=simple
 Environment=DISPLAY=:0
-ExecStart=/home/radio/source/flights/flightData.sh
+ExecStart=RUNDIR/flightData.sh
 Restart=always
 RestartSec=10
-User=radio
+User=
 
 [Install]
 WantedBy=graphical.target

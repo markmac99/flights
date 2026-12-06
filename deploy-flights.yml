@@ -1,0 +1,47 @@
+- hosts: aeropi
+  vars_files: 
+    - /mnt/c/Users/{{ lookup('env','USER' )}}/apikeys/mqvariables.enc
+  vars:
+    srcdir: "/mnt/c/Users/{{ lookup('env','USER' )}}/OneDrive/dev/tackley/flights"
+  tasks:
+  - name: import variables 
+    include_vars: local-vars.yml
+  - name: Copy files
+    copy: src={{ item.src }} dest={{ item.dest }} mode={{ item.mode }}
+    with_items:
+    #
+    - {src: '{{srcdir}}/getFlightData.py', dest: '{{destdir}}/', mode: '644', backup: yes }
+    - {src: '{{srcdir}}/gui.py', dest: '{{destdir}}/', mode: '644', backup: yes }
+    - {src: '{{srcdir}}/flightdata.service', dest: '{{destdir}}/', mode: '644', backup: yes }
+    - {src: '{{srcdir}}/flightData.sh', dest: '{{destdir}}/', mode: '744', backup: yes }
+    - {src: '{{srcdir}}/installservice.sh', dest: '{{destdir}}/', mode: '744', backup: yes }
+    # the python Requirements file
+    - {src: '{{srcdir}}/requirements.txt', dest: '{{destdir}}/', mode: '754', backup: yes }
+    # a shared config file
+    - {src: '{{srcdir}}/config.ini.sample', dest: '{{destdir}}/config.ini', mode: '644', backup: yes }
+
+  - name: set api key
+    ansible.builtin.replace:
+      path: '{{destdir}}/config.ini'
+      regexp: 'apikey = '
+      replace: 'apikey = {{ adsbapikey }}'
+  - name: update latitude
+    ansible.builtin.replace:
+      path: '{{destdir}}/config.ini'
+      regexp: "obs_lat = "
+      replace: "obs_lat = 51.88"
+  - name: update longitude
+    ansible.builtin.replace:
+      path: '{{destdir}}/config.ini'
+      regexp: "obs_lon = "
+      replace: "obs_lon = -1.31"
+  - name: update user in service file
+    ansible.builtin.replace:
+      path: '{{destdir}}/flightdata.service'
+      regexp: "User="
+      replace: "User={{ ansible_user}}"
+  - name: set run dir in service file
+    ansible.builtin.replace:
+      path: '{{destdir}}/flightdata.service'
+      regexp: 'RUNDIR'
+      replace: '{{ rundir | expandvars }}'      

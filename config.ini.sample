@@ -1,8 +1,9 @@
 # config file for flights
 
-[flightaware]
+[source]
 apikey = 
-delay = 15
+delay = 30
+maxrows = 24
 
 [hardware]
 windowsize = 1280x720
@@ -11,6 +12,5 @@ windowsize = 1280x720
 # observer location, degrees, North positive, West negative
 obs_lat = 
 obs_lon = 
-# Range to search N/S, E/W of observer
-lat_range = 0.5
-lon_range = 0.5
+# Range to search - km from origin lat/lon
+dist = 50

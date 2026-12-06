@@ -5,7 +5,7 @@
 import configparser
 import os
 import sys
-from getFlightData import readAircraftTypeFile, getFlightData
+from getFlightData import getFlightData
 import tkinter as tk
 import datetime
 import time
@@ -18,15 +18,16 @@ if 'DISPLAY' not in os.environ and sys.platform != 'win32':
 cfg = configparser.ConfigParser()
 here = os.path.split(__file__)[0]
 cfg.read(os.path.join(here, './config.ini'))
-acmaps = readAircraftTypeFile()
-apiKey = cfg['flightaware']['apikey']
+
+apiKey = cfg['source']['apikey']
+delay = int(cfg['source']['delay']) * 1000
+maxrows = int(cfg['source']['maxrows'])
 
 root = tk.Tk()
 root.configure(background='black')
 root.title('Local Flight Information')
 
 screen_dims = cfg['hardware']['windowsize']
-print(f'screen dimensions {screen_dims}')
 root.geometry(f'{screen_dims}')
 
 if sys.platform == 'win32':
@@ -38,8 +39,6 @@ labl.tag_configure("up", foreground="green")
 labl.tag_configure("down", foreground="red")
 labl.tag_configure("norm", foreground="white")
 
-delay = int(cfg['flightaware']['delay']) * 1000
-
 def shif():
     try:
         data = getFlightData(apiKey,cfg)
@@ -48,17 +47,23 @@ def shif():
         now = datetime.datetime.now(tz=datetime.timezone.utc)
         nowstr = now.strftime('%Y-%m-%d %H:%M:%S UTC')
         labl.insert('end', f'Updated at: {nowstr}\n', 'norm')
-        if len(data) > 0:
-            if 'No aircraft' in data[0]['id']:
-                labl.insert('end','No aircraft currently in search zone\n', 'up')
-            else:
-                for i, flt in enumerate(data):
-                    thisplane = f"{flt['id']:7s} From {flt['from'][:15].strip():15s} to {flt['to'][:15].strip():15s} " \
-                        f"{flt['type'][:17]:17s} Spd/Dir/Alt: {flt['spd']:3d} / {flt['heading']:3d} / {flt['alti']:5d}\n"
-                    tag='up' if i%2 else 'down'
-                    labl.insert('end',thisplane, tag)
-                    if flt['id'] == flt['type']:
-                        print('unknown type:', flt)
+        labl.insert('end',f'{"Code":<8s} {"From":<13s} {"To":>13s} {"Type":<17s} {"Speed":<4s}(kt) {"Alti":<4s}(ft)  ' \
+                    f'{"Head":>4s} Dist Dir {"Last Seen":<10s}\n', 'norm')
+        if len(data) == 0:
+            labl.insert('end','No aircraft currently in search zone\n', 'up')
+        else:
+            for i, flt in enumerate(data):
+                secsago = min(int(now.timestamp() - float(flt['dt_logged'])),999999)
+                alti = '????' if not flt['altitude'] else int(round(float(flt['altitude']),0))
+                speed = '????' if not flt['ground_speed'] else int(round(float(flt['ground_speed']),0))
+
+                thisplane = f"{flt['call_sign']:<8s} {flt['from'][:13].strip():<13s} {flt['to'][:13].strip():>13s} " \
+                    f"{flt['aircraft_id'][:17]:<17s} {speed:>4d}       {alti:>5d}    {flt['track']:>4s} " \
+                    f"{flt['dist']:>.1f} {flt['bearing']:>4s} {secsago:>7d}\n"
+                tag='up' if i%2 else 'down'
+                labl.insert('end', thisplane, tag)
+                if i >= maxrows:
+                    break
     except Exception as e:
         print(e)
     root.after(delay, shif)
