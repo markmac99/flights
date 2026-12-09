@@ -54,12 +54,14 @@ def shif():
         else:
             for i, flt in enumerate(data):
                 secsago = min(int(now.timestamp() - float(flt['dt_logged'])),999999)
-                alti = '????' if not flt['altitude'] else int(round(float(flt['altitude']),0))
-                speed = '????' if not flt['ground_speed'] else int(round(float(flt['ground_speed']),0))
+                alti = 0 if not flt['altitude'] else int(round(float(flt['altitude']),0))
+                speed = 0 if not flt['ground_speed'] else int(round(float(flt['ground_speed']),0))
+                frm = flt['origin'] + '/' + flt['origin_name']
+                dest = flt['destination'] + '/' + flt['dest_name']
 
-                thisplane = f"{flt['call_sign']:<8s} {flt['from'][:13].strip():<13s} {flt['to'][:13].strip():>13s} " \
-                    f"{flt['aircraft_id'][:17]:<17s} {speed:>4d}       {alti:>5d}    {flt['track']:>4s} " \
-                    f"{flt['dist']:>.1f} {flt['bearing']:>4s} {secsago:>7d}\n"
+                thisplane = f"{flt['call_sign']:<8s} {frm[:13].strip():<13s} {dest[:13].strip():>13s} " \
+                    f"{flt['type_desc'][:17]:<17s} {speed:>4d}       {alti:>5d}    {flt['track']:>4s} " \
+                    f"{flt['dist']:>5.1f} {flt['bearing']:>4s} {secsago:>7d}\n"
                 tag='up' if i%2 else 'down'
                 labl.insert('end', thisplane, tag)
                 if i >= (maxrows-1):
