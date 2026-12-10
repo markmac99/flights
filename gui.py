@@ -13,7 +13,7 @@ import time
 
 if 'DISPLAY' not in os.environ and sys.platform != 'win32':
     print('application GUI must be run in a Terminal window\n')
-    print('Try running \"python ./getFlightData.py\" to get a terminal version\n')
+    print('Try running \"python ./getFlightData.py\" to get a commandline version\n')
     exit(0)
 cfg = configparser.ConfigParser()
 here = os.path.split(__file__)[0]
@@ -22,6 +22,11 @@ cfg.read(os.path.join(here, './config.ini'))
 apiKey = cfg['source']['apikey']
 delay = int(cfg['source']['delay']) * 1000
 maxrows = int(cfg['source']['maxrows'])
+
+favoritesfile = os.path.join(here, 'favorites.txt')
+favorites = ['C-JKOA']
+if not os.path.isfile(favoritesfile):
+    open(favoritesfile,'w').writelines('\n'.join(favorites))
 
 root = tk.Tk()
 root.configure(background='black')
@@ -37,11 +42,15 @@ else:
 labl.pack(fill=tk.BOTH, expand=1)
 labl.tag_configure("up", foreground="green")
 labl.tag_configure("down", foreground="red")
+labl.tag_configure("fav", foreground="black", background="sky blue")
 labl.tag_configure("norm", foreground="white")
 
 def shif():
     try:
         data = getFlightData(apiKey,cfg)
+
+        favorites = open(favoritesfile,'r').readlines()
+        favorites = [x.strip() for x in favorites]
 
         labl.delete('1.0', tk.END)
         now = datetime.datetime.now(tz=datetime.timezone.utc)
@@ -62,7 +71,10 @@ def shif():
                 thisplane = f"{flt['call_sign']:<8s} {frm[:13].strip():<13s} {dest[:13].strip():>13s} " \
                     f"{flt['type_desc'][:17]:<17s} {speed:>4d}       {alti:>5d}    {flt['track']:>4s} " \
                     f"{flt['dist']:>5.1f} {flt['bearing']:>4s} {secsago:>7d}\n"
-                tag='up' if i%2 else 'down'
+                if flt['reg_id'] in favorites or flt['call_sign'] in favorites:
+                    tag = 'fav'
+                else:
+                    tag='up' if i%2 else 'down'
                 labl.insert('end', thisplane, tag)
                 if i >= (maxrows-1):
                     break
@@ -71,7 +83,6 @@ def shif():
     root.after(delay, shif)
 
 labl.insert('end','Fetching data from FlightAware....\n')
-time.sleep(2)
 shif()
 labl.pack()
 root.mainloop()
