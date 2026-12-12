@@ -10,16 +10,20 @@ import requests
 import datetime
 import urllib3
 
-def getFlightData(apiKey, cfg):
+def getFlightData(cfg):
 
     obs_lat = float(cfg['observer']['obs_lat'])
     obs_lon = float(cfg['observer']['obs_lon'])
     dist = float(cfg['observer']['dist'])
 
     maxrows = int(cfg['source']['maxrows'])
+
+    apiKey = cfg['source']['apikey']
+    apiserver = cfg['source']['apiserver']
+    apiport = int(cfg['source']['apiport'])
     
     qrystr = f'lat={obs_lat}&lon={obs_lon}&dist={dist}&maxrows={maxrows}'
-    baseurl = f'https://metsatpi:8081/values?{qrystr}'
+    baseurl = f'https://{apiserver}:{apiport}/values?{qrystr}'
     # silence insecure warnings
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
     headers = {'Accept': 'application/json; charset=UTF-8', 'x-api-key': apiKey}
@@ -38,9 +42,8 @@ if __name__ == '__main__':
     cfg = configparser.ConfigParser()
     here = os.path.split(__file__)[0]
     cfg.read(os.path.join(here, './config.ini'))
-    apiKey = cfg['flightaware']['apikey']
 
-    data = getFlightData(apiKey, cfg)
+    data = getFlightData(cfg)
     nowts = (datetime.datetime.now(tz=datetime.timezone.utc)).timestamp()
     for flt in data:
         secsago = int(nowts - float(flt['dt_logged']))

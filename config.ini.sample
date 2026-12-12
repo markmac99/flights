@@ -1,6 +1,8 @@
 # config file for flights
 
 [source]
+apiserver = metsatpi
+apiport = 8081
 apikey = 
 delay = 30
 maxrows = 25

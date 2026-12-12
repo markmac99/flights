@@ -19,7 +19,6 @@ cfg = configparser.ConfigParser()
 here = os.path.split(__file__)[0]
 cfg.read(os.path.join(here, './config.ini'))
 
-apiKey = cfg['source']['apikey']
 delay = int(cfg['source']['delay']) * 1000
 maxrows = int(cfg['source']['maxrows'])
 
@@ -47,7 +46,7 @@ labl.tag_configure("norm", foreground="white")
 
 def shif():
     try:
-        data = getFlightData(apiKey,cfg)
+        data = getFlightData(cfg)
 
         favorites = open(favoritesfile,'r').readlines()
         favorites = [x.strip() for x in favorites]
