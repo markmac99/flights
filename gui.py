@@ -67,7 +67,7 @@ def shif():
                 frm = flt['origin'] + '/' + flt['origin_name']
                 dest = flt['destination'] + '/' + flt['dest_name']
 
-                thisplane = f"{flt['call_sign']:<8s} {frm[:13].strip():<13s} {dest[:13].strip():>13s} " \
+                thisplane = f"{flt['reg_id']:<8s} {frm[:13].strip():<13s} {dest[:13].strip():>13s} " \
                     f"{flt['type_desc'][:17]:<17s} {speed:>4d}       {alti:>5d}    {flt['track']:>4s} " \
                     f"{flt['dist']:>5.1f} {flt['bearing']:>4s} {secsago:>7d}\n"
                 if flt['reg_id'] in favorites or flt['call_sign'] in favorites:
