@@ -48,26 +48,25 @@ def shif():
     try:
         data = getFlightData(cfg)
 
-        favorites = open(favoritesfile,'r').readlines()
-        favorites = [x.strip() for x in favorites]
+        if len(data) > 0:
+            favorites = open(favoritesfile,'r').readlines()
+            favorites = [x.strip() for x in favorites]
 
-        labl.delete('1.0', tk.END)
-        now = datetime.datetime.now(tz=datetime.timezone.utc)
-        nowstr = now.strftime('%Y-%m-%d %H:%M:%S UTC')
-        labl.insert('end', f'Updated at: {nowstr}\n', 'norm')
-        labl.insert('end',f'{"Code":<8s} {"From":<13s} {"To":>13s} {"Type":<17s} {"Speed":<4s}(kt) {"Alti":<4s}(ft)  ' \
-                    f'{"Head":>4s} Dist Dir {"Last Seen":<10s}\n', 'norm')
-        if len(data) == 0:
-            labl.insert('end','No aircraft currently in search zone\n', 'up')
-        else:
+            labl.delete('1.0', tk.END)
+            now = datetime.datetime.now(tz=datetime.timezone.utc)
+            nowstr = now.strftime('%Y-%m-%d %H:%M:%S UTC')
+
+            labl.insert('end', f'Updated at: {nowstr}\n', 'norm')
+            labl.insert('end',f'{"Code":<8s} {"From":<13s} {"To":>13s} {"Type":<17s} {"Speed":<4s}(kt) {"Alti":<4s}(ft)  ' \
+                        f'{"Head":>4s} Dist Dir {"Last Seen":<10s}\n', 'norm')
+
             for i, flt in enumerate(data):
                 secsago = min(int(now.timestamp() - float(flt['dt_logged'])),999999)
                 alti = 0 if not flt['altitude'] else int(round(float(flt['altitude']),0))
                 speed = 0 if not flt['ground_speed'] else int(round(float(flt['ground_speed']),0))
                 frm = flt['origin'] + '/' + flt['origin_name']
                 dest = flt['destination'] + '/' + flt['dest_name']
-
-                thisplane = f"{flt['reg_id']:<8s} {frm[:13].strip():<13s} {dest[:13].strip():>13s} " \
+                thisplane = f"{flt['call_sign']:<8s} {frm[:13].strip():<13s} {dest[:13].strip():>13s} " \
                     f"{flt['type_desc'][:17]:<17s} {speed:>4d}       {alti:>5d}    {flt['track']:>4s} " \
                     f"{flt['dist']:>5.1f} {flt['bearing']:>4s} {secsago:>7d}\n"
                 if flt['reg_id'] in favorites or flt['call_sign'] in favorites:

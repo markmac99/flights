@@ -44,4 +44,10 @@
     ansible.builtin.replace:
       path: '{{destdir}}/flightdata.service'
       regexp: 'RUNDIR'
-      replace: '{{ rundir | expandvars }}'      
+      replace: '{{ rundir | expandvars }}'     
+  - name: restart the app
+    shell: |
+      /usr/bin/sudo /usr/bin/systemctl restart flightdata
+    args:
+      executable: /bin/bash  
+
