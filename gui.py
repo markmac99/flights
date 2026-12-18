@@ -64,8 +64,8 @@ def shif():
                 secsago = min(int(now.timestamp() - float(flt['dt_logged'])),999999)
                 alti = 0 if not flt['altitude'] else int(round(float(flt['altitude']),0))
                 speed = 0 if not flt['ground_speed'] else int(round(float(flt['ground_speed']),0))
-                frm = flt['origin'] + '/' + flt['origin_name']
-                dest = flt['destination'] + '/' + flt['dest_name']
+                frm = flt['origin'] + '/' + flt['origin_name'] if flt['origin'] !='N' else''
+                dest = flt['destination'] + '/' + flt['dest_name'] if flt['destination'] !='N' else''
                 thisplane = f"{flt['call_sign']:<8s} {frm[:13].strip():<13s} {dest[:13].strip():>13s} " \
                     f"{flt['type_desc'][:17]:<17s} {speed:>4d}       {alti:>5d}    {flt['track']:>4s} " \
                     f"{flt['dist']:>5.1f} {flt['bearing']:>4s} {secsago:>7d}\n"
