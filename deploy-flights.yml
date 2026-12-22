@@ -12,6 +12,7 @@
     #
     - {src: '{{srcdir}}/getFlightData.py', dest: '{{destdir}}/', mode: '644', backup: yes }
     - {src: '{{srcdir}}/gui.py', dest: '{{destdir}}/', mode: '644', backup: yes }
+    - {src: '{{srcdir}}/flightsGui.py', dest: '{{destdir}}/', mode: '644', backup: yes }
     - {src: '{{srcdir}}/flightdata.service', dest: '{{destdir}}/', mode: '644', backup: yes }
     - {src: '{{srcdir}}/flightData.sh', dest: '{{destdir}}/', mode: '744', backup: yes }
     - {src: '{{srcdir}}/installservice.sh', dest: '{{destdir}}/', mode: '744', backup: yes }

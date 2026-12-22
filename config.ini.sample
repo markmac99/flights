@@ -9,6 +9,7 @@ maxrows = 25
 
 [hardware]
 windowsize = 1280x720
+logdir = ~/logs
 
 [observer]
 # observer location, degrees, North positive, West negative
