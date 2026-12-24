@@ -1,3 +1,3 @@
 conda activate flights
 cd $psscriptroot
-python .\gui.py 
+python .\flightsGui.py 
